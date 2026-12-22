@@ -2,9 +2,9 @@
 
 One-time Café Bazaar purchases, localized prices and inventory restoration with Poolakey.
 
-**0.3.0** for moi 2.0.0-beta.1 · [API reference](https://moi-meta.github.io/moi/v2.0.0-beta.1/#moi-cafebazaar-billing@0.3.0) · [Registry](https://moi-meta.github.io/moi-registry/?package=moi-cafebazaar-billing@0.3.0) · [For moi 1.1](https://github.com/moi-meta/moi-cafebazaar-billing/tree/v0.2.0)
+**0.3.0** for moi 2.0.0 · [API reference](https://moi-meta.github.io/moi/v2.0.0/#moi-cafebazaar-billing@0.3.0) · [Registry](https://moi-meta.github.io/moi-registry/?package=moi-cafebazaar-billing@0.3.0) · [For moi 1.1](https://github.com/moi-meta/moi-cafebazaar-billing/tree/v0.2.0)
 
-Add a non-consumable Café Bazaar purchase to a [moi](https://github.com/moi-meta/moi) Android app. This independent plugin uses [Poolakey 2.3.0](https://github.com/cafebazaar/Poolakey/releases/tag/2.3.0) for inventory, prices and checkout. Version 0.3.0 supports moi 2.0.0-beta.1, Android API 26 or higher, arm64-v8a and x86_64.
+Add a non-consumable Café Bazaar purchase to a [moi](https://github.com/moi-meta/moi) Android app. This independent plugin uses [Poolakey 2.3.0](https://github.com/cafebazaar/Poolakey/releases/tag/2.3.0) for inventory, prices and checkout. Version 0.3.0 supports moi 2.0.0, Android API 26 or higher, arm64-v8a and x86_64.
 
 ## Install
 
@@ -68,6 +68,6 @@ Select a call for its parameters, return value, examples and source. For local h
 
 | Call | Purpose |
 | --- | --- |
-| [`(cafebazaar-billing/purchase serial)`](https://moi-meta.github.io/moi/v2.0.0-beta.1/#moi-cafebazaar-billing@0.3.0/purchase) | Request checkout in response to a user action after showing the available price. Advance the request serial. |
-| [`(cafebazaar-billing/refresh serial)`](https://moi-meta.github.io/moi/v2.0.0-beta.1/#moi-cafebazaar-billing@0.3.0/refresh) | Query ownership and localized price. Increase the positive serial across all requests to this session. |
-| [`(cafebazaar-billing/session key product public-key action)`](https://moi-meta.github.io/moi/v2.0.0-beta.1/#moi-cafebazaar-billing@0.3.0/session) | Mount one non-consumable product in a root stack. Pass a stable key, SKU, base64 store public key and #f or a numbered request. Use a new key for another product. |
+| [`(cafebazaar-billing/purchase serial)`](https://moi-meta.github.io/moi/v2.0.0/#moi-cafebazaar-billing@0.3.0/purchase) | Request checkout in response to a user action after showing the available price. Advance the request serial. |
+| [`(cafebazaar-billing/refresh serial)`](https://moi-meta.github.io/moi/v2.0.0/#moi-cafebazaar-billing@0.3.0/refresh) | Query ownership and localized price. Increase the positive serial across all requests to this session. |
+| [`(cafebazaar-billing/session key product public-key action)`](https://moi-meta.github.io/moi/v2.0.0/#moi-cafebazaar-billing@0.3.0/session) | Mount one non-consumable product in a root stack. Pass a stable key, SKU, base64 store public key and #f or a numbered request. Use a new key for another product. |
