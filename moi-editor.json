@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "libraries": {
+    "moi-cafebazaar-billing": {
+      "session": {
+        "summary": "Mount one non-consumable product in a root stack. Pass a stable key, SKU, base64 store public key and #f or a numbered request. Use a new key for another product.",
+        "returns": "A non-interactive Android anchor. Handle native-view events and verify tokens before granting access.",
+        "example": "(@ :store \"upgrade\" public-key #f)"
+      },
+      "refresh": {
+        "summary": "Query ownership and localized price. Increase the positive serial across all requests to this session.",
+        "returns": "A request to pass to session. Inventory also refreshes on resume.",
+        "example": "(@ 1)"
+      },
+      "purchase": {
+        "summary": "Request checkout in response to a user action after showing the available price. Advance the request serial.",
+        "returns": "A request for session. Completion arrives through native-view events.",
+        "example": "(@ 2)"
+      }
+    }
+  }
+}

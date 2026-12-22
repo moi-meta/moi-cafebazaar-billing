@@ -1,0 +1,55 @@
+# moi-cafebazaar-billing
+
+Add a non-consumable Café Bazaar purchase to a [moi](https://github.com/moi-meta/moi) Android app. This independent plugin uses [Poolakey 2.3.0](https://github.com/cafebazaar/Poolakey/releases/tag/2.3.0) for inventory, prices and checkout. Version 0.1.0 supports moi 1.0.1 through 1.0.x, Android API 26 or higher, arm64-v8a and x86_64.
+
+## Install
+
+1. Copy the [example](example/) into a clean directory. Set the application ID and product ID to those registered in Bazaar. Set `MOI_PUBLIC_BAZAAR_PUBLIC_KEY` to the app’s base64 RSA public key from Pishkhan’s in-app billing page. Only public values belong in the APK.
+2. Approve only the exact Maven group `com.github.cafebazaar.Poolakey` at `https://jitpack.io` in the project’s `androidRepositories`, as shown in [moi.json](example/moi.json).
+3. From the example directory, run the commands below. Replace `HEX` with the verified SHA-256 from the [signed release](https://github.com/moi-meta/moi-cafebazaar-billing/releases/tag/v0.1.0).
+
+```sh
+moi add github:moi-meta/moi-cafebazaar-billing@0.1.0 --sha256 HEX --flavor bazaar
+moi check . --target arm64-v8a --flavor bazaar
+moi build . --target arm64-v8a --flavor bazaar --release --write-lock
+# Review the resolved compile and runtime graphs and hashes.
+moi build . --target arm64-v8a --flavor bazaar --release --offline
+```
+
+Repeat the build steps with `x86_64` for an emulator. Commit the pins and locks. [Sign the APK](https://github.com/moi-meta/moi/blob/v1.0.1/docs/distribution.md) before installation. Use a separate flavor per store.
+
+## Use a session
+
+```scheme
+(import moi-cafebazaar-billing:billing)
+
+(billing/session :store product public-key #f)
+```
+
+Place the session in a root stack. It creates a non-interactive 1 dp anchor for the [Android native view host](https://github.com/moi-meta/moi/blob/v1.0.1/docs/native-views.md). Keep one session mounted for one product. Change the key when changing product or public key. Consumables, subscriptions and multiple simultaneous checkouts are outside this API.
+
+The first mount and each resume query inventory. The first render never replays a restored command. Put `(billing/refresh 1)` into model state to restore purchases manually. Once the buyer sees a price and chooses to pay, pass `(billing/purchase 2)`. Increase the positive integer across both operations and wait for each result. The [example reducer](example/main.moi) displays status and never displays tokens.
+
+Handle `(native-view key kind data width height)` events in the app. Kinds and data are strings.
+
+| Kind | Data | Handling |
+| --- | --- | --- |
+| `unowned` | Product ID | Inventory had no verified purchase for this product. Wait for the offer. |
+| `available` | Localized price | Show the exact price and enable checkout. |
+| `owned` | Purchase token | Reconcile the purchase, including a restored purchase. |
+| `cancelled` | Product ID | The user closed checkout. Inventory refreshes. |
+| `error` | Reason code | Offer retry. Keep the last confirmed state on connection failure. |
+
+Poolakey verifies signatures using its enabled local security check. The adapter checks package name, SKU, purchased state and a nonempty token. A fresh checkout also requires a matching random payload. A platform fragment routes both AndroidX result contracts through the existing SDL activity. It drops stale results on disposal. A 30-second timeout bounds pending operations while the app is active. Time spent in the external checkout is excluded.
+
+Use server verification for durable entitlements and revocations. Events can repeat or be lost. Reconcile inventory on return, keep unknown ownership separate from confirmed absence and never log tokens. The plugin stores no entitlement and never consumes a purchase. Test real transactions, interrupted checkout and restore with a registered app and test account before distribution.
+
+## Dependencies and permissions
+
+The MIT license covers the adapter. Poolakey is an [Apache-2.0 dependency](https://github.com/cafebazaar/Poolakey/tree/2.3.0) resolved by Gradle with AndroidX and Kotlin. The plugin ZIP contains source and metadata. Poolakey’s [manifest](https://github.com/cafebazaar/Poolakey/blob/2.3.0/poolakey/src/main/AndroidManifest.xml) adds `com.farsitel.bazaar.permission.PAY_THROUGH_BAZAAR`, package visibility for Bazaar and Bazaar TV, and its exported billing receiver. Inspect the merged manifest and review the store’s data policies. Advertising is a separate package.
+
+## Tests
+
+Run `scheme --libdirs "src;../moi/scheme" --script tests/check.ss` with Chez on Windows. Use a colon between directories on Unix. Append paths to the Android lock files to check both classpaths. Run the sample without Bazaar installed to check failure, restore and resume behavior.
+
+[Probe.java](tests/Probe.java) exercises receipt matching and both result contracts without a store account. In a disposable copy, place it next to `Checkout.java`, add its path to both target source arrays and replace the provider class with `org.moi.cafebazaarbilling.Probe`. Publish that copy to a temporary directory, add its local ZIP to a fresh example and build as above. Cancel the two Android file pickers with Back. The screen should read `PASS-probe`. The probe does not read files or submit payments. Never distribute a probe build.

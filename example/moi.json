@@ -1,0 +1,23 @@
+{
+  "name": "Sample",
+  "id": "org.example.cafebazaarbilling",
+  "version": "0.1.0",
+  "versionCode": 1,
+  "androidRepositories": {
+    "com.github.cafebazaar.Poolakey": "https://jitpack.io"
+  },
+  "flavors": {
+    "bazaar": {
+      "targets": [
+        "arm64-v8a",
+        "x86_64"
+      ],
+      "values": {
+        "product": "example_product"
+      },
+      "publicEnv": {
+        "publicKey": "MOI_PUBLIC_BAZAAR_PUBLIC_KEY"
+      }
+    }
+  }
+}
