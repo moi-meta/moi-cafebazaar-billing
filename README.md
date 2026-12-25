@@ -2,9 +2,9 @@
 
 One-time Café Bazaar purchases, localized prices and inventory restoration with Poolakey.
 
-**0.3.0** for moi 2.0.0 · [API reference](https://moi-meta.github.io/moi/v2.0.0/#moi-cafebazaar-billing@0.3.0) · [Registry](https://moi-meta.github.io/moi-registry/?package=moi-cafebazaar-billing@0.3.0) · [For moi 1.1](https://github.com/moi-meta/moi-cafebazaar-billing/tree/v0.2.0)
+**0.4.0** for moi 2.3.0 · [API reference](#public-api) · [Registry](https://moi-meta.github.io/moi-registry/?package=moi-cafebazaar-billing@0.4.0) · [For moi 2.0–2.2](https://github.com/moi-meta/moi-cafebazaar-billing/tree/v0.3.0) · [For moi 1.1](https://github.com/moi-meta/moi-cafebazaar-billing/tree/v0.2.0)
 
-Add a non-consumable Café Bazaar purchase to a [moi](https://github.com/moi-meta/moi) Android app. This independent plugin uses [Poolakey 2.3.0](https://github.com/cafebazaar/Poolakey/releases/tag/2.3.0) for inventory, prices and checkout. Version 0.3.0 supports moi 2.0.0, Android API 26 or higher, arm64-v8a and x86_64.
+Add a non-consumable Café Bazaar purchase to a [moi](https://github.com/moi-meta/moi) Android app. This independent plugin uses [Poolakey 2.3.0](https://github.com/cafebazaar/Poolakey/releases/tag/2.3.0) for inventory, prices and checkout. Version 0.4.0 supports moi 2.3.0, Android API 26 or higher, arm64-v8a and x86_64.
 
 ## Install
 
@@ -13,28 +13,30 @@ Add a non-consumable Café Bazaar purchase to a [moi](https://github.com/moi-met
 3. From the example directory, install the signed registry release.
 
 ```sh
-moi add moi-cafebazaar-billing@0.3.0 --flavor bazaar
+moi add moi-cafebazaar-billing@0.4.0 --flavor bazaar
 moi check . --target arm64-v8a --flavor bazaar
 moi build . --target arm64-v8a --flavor bazaar --release --write-lock
 # Review the resolved compile and runtime graphs and hashes.
 moi build . --target arm64-v8a --flavor bazaar --release --offline
 ```
 
-Repeat the build steps with `x86_64` for an emulator. Commit the pins and locks. [Sign the APK](https://github.com/moi-meta/moi/blob/v1.0.1/docs/distribution.md) before installation. Use a separate flavor per store.
+Repeat the build steps with `x86_64` for an emulator. Commit the pins and locks. [Sign the APK](https://github.com/moi-meta/moi/blob/v2.3.0/docs/distribution.md) before installation. Use a separate flavor per store.
 
 ## Use a session
 
 ```scheme
 (import moi-cafebazaar-billing:billing)
 
-(billing/session :store product public-key #f)
+(billing/session :store product public-key request page)
 ```
 
-Place the session in a root stack. It creates a non-interactive 1 dp anchor for the [Android native view host](https://github.com/moi-meta/moi/blob/v1.0.1/docs/native-views.md). Keep one session mounted for one product. Change the key when changing product or public key. Consumables, subscriptions and multiple simultaneous checkouts are outside this API.
+Pass a stable UI element as `page`. The [native service](https://github.com/moi-meta/moi/blob/v2.3.0/docs/native-views.md) attaches to that element, with no extra layout, input or accessibility node. Keep the owner mounted for the entire session. Removing it closes the provider. Use a fresh key when changing the product or public key. One session supports a single non-consumable product. Subscriptions and consumables are outside this API.
+
+**Migrating from 0.3.0.** Wrap the existing screen with `billing/session` and remove the old stack child. Change the reducer pattern from `(native-view key kind data width height)` to `(native-service key kind data)`. Billing no longer receives size events. Existing commands and store payloads are unchanged. This release requires moi 2.3.0 or newer in the 2.x series.
 
 The first mount and each resume query inventory. The first render never replays a restored command. Put `(billing/refresh 1)` into model state to restore purchases manually. Once the buyer sees a price and chooses to pay, pass `(billing/purchase 2)`. Increase the positive integer across both operations and wait for each result. The [example reducer](example/main.moi) displays status and never displays tokens.
 
-Handle `(native-view key kind data width height)` events in the app. Kinds and data are strings.
+Handle `(native-service key kind data)` events in the app. Kinds and data are strings.
 
 | Kind | Data | Handling |
 | --- | --- | --- |
@@ -60,7 +62,7 @@ Run `scheme --libdirs "src;../moi/scheme" --script tests/check.ss` with Chez on 
 
 ## Public API
 
-Select a call for its parameters, return value, examples and source. For local help use `moi api list moi-cafebazaar-billing`.
+See the [registry reference](https://moi-meta.github.io/moi-registry/?package=moi-cafebazaar-billing@0.4.0) for parameters, return values and examples. For local help use `moi api list moi-cafebazaar-billing`.
 
 ### `moi-cafebazaar-billing`
 
@@ -68,6 +70,6 @@ Select a call for its parameters, return value, examples and source. For local h
 
 | Call | Purpose |
 | --- | --- |
-| [`(cafebazaar-billing/purchase serial)`](https://moi-meta.github.io/moi/v2.0.0/#moi-cafebazaar-billing@0.3.0/purchase) | Request checkout in response to a user action after showing the available price. Advance the request serial. |
-| [`(cafebazaar-billing/refresh serial)`](https://moi-meta.github.io/moi/v2.0.0/#moi-cafebazaar-billing@0.3.0/refresh) | Query ownership and localized price. Increase the positive serial across all requests to this session. |
-| [`(cafebazaar-billing/session key product public-key action)`](https://moi-meta.github.io/moi/v2.0.0/#moi-cafebazaar-billing@0.3.0/session) | Mount one non-consumable product in a root stack. Pass a stable key, SKU, base64 store public key and #f or a numbered request. Use a new key for another product. |
+| `(cafebazaar-billing/purchase serial)` | Request checkout in response to a user action after showing the available price. Advance the request serial. |
+| `(cafebazaar-billing/refresh serial)` | Query ownership and localized price. Increase the positive serial across all requests to this session. |
+| `(cafebazaar-billing/session key product public-key action owner)` | Attach billing for one non-consumable product to a stable owner. Change the key when switching products or public keys. |

@@ -1,7 +1,7 @@
 (library (moi-cafebazaar-billing)
   (export session refresh purchase)
   (import (chezscheme)
-          (prefix (moi view) view/)
+          (prefix (moi view tree) view/)
           (prefix (moi json) json/))
 
   (define-record-type request (fields serial action))
@@ -29,7 +29,6 @@
         (cons "serial" (if action (request-serial action) 0))
         (cons "action" (if action (request-action action) "")))))
 
-  ;; (session key product public-key #f) returns a non-interactive stack child.
-  ;; Pass (refresh 1) or (purchase 2) in model state. Use a distinct key for each product.
-  (define (session key product public-key action)
-    (view/size 1 1 (view/native-view key "moi-cafebazaar-billing" (settings product public-key action)))))
+  ;; Keep the owner mounted across requests. A new key starts a fresh session.
+  (define (session key product public-key action owner)
+    (view/native-service key "moi-cafebazaar-billing" (settings product public-key action) owner)))

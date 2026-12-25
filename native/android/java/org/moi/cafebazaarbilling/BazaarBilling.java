@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
-import android.view.View;
 import ir.cafebazaar.poolakey.Connection;
 import ir.cafebazaar.poolakey.Payment;
 import ir.cafebazaar.poolakey.config.PaymentConfiguration;
@@ -22,10 +21,10 @@ import java.util.UUID;
 import kotlin.Unit;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.moi.scheme.MoiView;
+import org.moi.scheme.MoiService;
 
 /** One signed, non-consumable in-app product. The caller owns entitlement storage. */
-public final class BazaarBilling implements MoiView {
+public final class BazaarBilling implements MoiService {
     private enum Phase { IDLE, CONNECT, INVENTORY, PRICE, CHECKOUT }
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Runnable timeout = () -> fail("store-timeout");
@@ -39,13 +38,9 @@ public final class BazaarBilling implements MoiView {
     private long serial, operation;
     private boolean resumed, available, refreshOnFinish;
 
-    @Override public View mount(Activity owner, Channel sink) {
+    @Override public void attach(Activity owner, Channel sink) {
         activity = owner;
         channel = sink;
-        View anchor = new View(owner);
-        anchor.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        sink.ready(false);
-        return anchor;
     }
 
     private void emit(String event, String value) {

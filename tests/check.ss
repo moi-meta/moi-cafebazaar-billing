@@ -5,15 +5,26 @@
         (prefix (moi view tree) tree:)
         (prefix (moi-cafebazaar-billing) provider/))
 
-(test "Stable billing session with a numbered command and no persisted token"
+(test "Billing belongs to the existing owner and never creates a view"
   (define tree (tree:make-tree))
+  (define owner (tree:button 'page "Restore" '(restore)))
+  (define area (layout:bounds 0 0 320 480))
+  (define (render element)
+    (tree:reconcile! tree element area)
+    (expect (length (tree:nodes tree)) => 1)
+    (expect (length (tree:semantics tree)) => 1)
+    (car (tree:nodes tree)))
+  (define original (tree:node-id (render owner)))
   (define (check request action serial)
-    (tree:reconcile! tree (provider/session 'store "sku" "key" request)
-                     (layout:bounds 0 0 320 480))
-    (let* ([node (find (lambda (n) (eq? (tree:node-key n) 'store)) (tree:nodes tree))]
-           [value (tree:node-value node)]
-           [settings (json:parse (cadr value))])
-      (expect (car value) => "moi-cafebazaar-billing")
+    (let* ([node (render (provider/session 'store "sku" "key" request owner))]
+           [services (tree:node-services node)]
+           [settings (json:parse (caddar services))])
+      (expect (tree:node-id node) => original)
+      (expect (tree:node-role node) => 'button)
+      (expect (tree:node-bounds node) => area)
+      (expect (length services) => 1)
+      (expect (caar services) => 'store)
+      (expect (cadar services) => "moi-cafebazaar-billing")
       (expect (json:ref settings "product") => "sku")
       (expect (json:ref settings "publicKey") => "key")
       (expect (json:ref settings "action") => action)
@@ -21,12 +32,14 @@
       (expect (not (json:ref settings "token")))))
   (check #f "" 0)
   (check (provider/refresh 1) "refresh" 1)
-  (check (provider/purchase 2) "buy" 2))
+  (check (provider/purchase 2) "buy" 2)
+  (expect (tree:node-services (render owner)) => '()))
 
 (test "Reject invalid configuration and unsafe request numbers"
-  (expect-raises condition? (provider/session 'store "" "key" #f))
-  (expect-raises condition? (provider/session 'store "sku" "" #f))
-  (expect-raises condition? (provider/session 'store "sku" "key" 'buy))
+  (define owner (tree:spacer 'page))
+  (expect-raises condition? (provider/session 'store "" "key" #f owner))
+  (expect-raises condition? (provider/session 'store "sku" "" #f owner))
+  (expect-raises condition? (provider/session 'store "sku" "key" 'buy owner))
   (for-each (lambda (bad)
               (expect-raises condition? (provider/purchase bad))
               (expect-raises condition? (provider/refresh bad)))

@@ -3,7 +3,6 @@ package org.moi.cafebazaarbilling;
 import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.Intent;
-import android.view.View;
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.ActivityResultRegistry;
@@ -11,10 +10,10 @@ import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import ir.cafebazaar.poolakey.entity.PurchaseInfo;
 import ir.cafebazaar.poolakey.entity.PurchaseState;
-import org.moi.scheme.MoiView;
+import org.moi.scheme.MoiService;
 
 /** Test-only replacement for the sample's provider, never shipped in the library ZIP. */
-public final class Probe implements MoiView {
+public final class Probe implements MoiService {
     private Channel channel;
     private Checkout checkout;
     private Activity activity;
@@ -38,11 +37,9 @@ public final class Probe implements MoiView {
             && !accepted("org.example", "sku", "token", "new", PurchaseState.REFUNDED, null);
     }
 
-    @Override public View mount(Activity owner, Channel sink) {
+    @Override public void attach(Activity owner, Channel sink) {
         activity = owner;
         channel = sink;
-        sink.ready(false);
-        return new View(owner);
     }
     @Override public void update(String settings, boolean rtl) {}
     @Override public void resume() {
