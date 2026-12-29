@@ -1,5 +1,11 @@
 # moi-cafebazaar-billing
 
+### 0.5.0 · Server-bound orders
+
+Use `(cafebazaar-billing/purchase-for serial payload)` with a fresh, unpredictable order reference issued by your backend after a user selects the displayed offer. Use 16–128 ASCII letters, digits, hyphens or underscores. Keep personal information and secrets out of the reference. The adapter checks the returned payload for new checkouts. The ordinary `purchase` command still creates its own random identifier.
+
+The `owned` event carries the store token on checkout and restore. Verify it on your server and match the returned `developerPayload` to the stored order, account, app and product before granting access. Treat unexplained receipts as pending review. Use a unique receipt ledger to make retries safe. The instructions below describe the previous stable release.
+
 One-time Café Bazaar purchases, localized prices and inventory restoration with Poolakey.
 
 **0.4.0** for moi 2.3.0 · [API reference](#public-api) · [Registry](https://moi-meta.github.io/moi-registry/?package=moi-cafebazaar-billing@0.4.0) · [For moi 2.0–2.2](https://github.com/moi-meta/moi-cafebazaar-billing/tree/v0.3.0) · [For moi 1.1](https://github.com/moi-meta/moi-cafebazaar-billing/tree/v0.2.0)

@@ -1,19 +1,30 @@
 (library (moi-cafebazaar-billing)
-  (export session refresh purchase)
+  (export session refresh purchase purchase-for)
   (import (chezscheme)
           (prefix (moi view tree) view/)
           (prefix (moi json) json/))
 
-  (define-record-type request (fields serial action))
-  (define (command serial action)
+  (define-record-type request (fields serial action payload))
+  (define (command serial action payload)
     (unless (and (integer? serial) (exact? serial) (<= 1 serial 9007199254740991))
       (error action "expected a positive, increasing request number" serial))
-    (make-request serial (symbol->string action)))
+    (make-request serial (symbol->string action) payload))
 
   ;; (refresh 1) returns an inventory request. Increment the number for each command.
-  (define (refresh serial) (command serial 'refresh))
+  (define (refresh serial) (command serial 'refresh ""))
   ;; (purchase 2) requests checkout for the displayed offer after a user action.
-  (define (purchase serial) (command serial 'buy))
+  (define (purchase serial) (command serial 'buy ""))
+
+  ;; The server issues a fresh opaque reference for this checkout, then
+  ;; checks the store's developerPayload against that order during verification.
+  (define (purchase-for serial payload)
+    (unless (and (string? payload) (<= 16 (string-length payload) 128)
+                 (for-all (lambda (c)
+                            (or (char<=? #\a c #\z) (char<=? #\A c #\Z)
+                                (char<=? #\0 c #\9) (memv c '(#\_ #\-))))
+                          (string->list payload)))
+      (error 'purchase-for "expected a 16–128 character opaque ASCII order reference"))
+    (command serial 'buy payload))
 
   (define (settings product public-key action)
     (unless (or (not action) (request? action))
@@ -26,6 +37,7 @@
       (json/object
         (cons "product" product)
         (cons "publicKey" public-key)
+        (cons "payload" (if action (request-payload action) ""))
         (cons "serial" (if action (request-serial action) 0))
         (cons "action" (if action (request-action action) "")))))
 

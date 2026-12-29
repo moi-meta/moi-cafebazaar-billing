@@ -82,7 +82,12 @@ public final class BazaarBilling implements MoiService {
             switch (action) {
                 case "refresh": sync(); break;
                 case "buy":
-                    if (available) buy();
+                    String reference = data.has("payload") ? data.getString("payload") : "";
+                    if (!reference.isEmpty() && !reference.matches("[A-Za-z0-9_-]{16,128}")) {
+                        emit("error", "invalid-payload");
+                        break;
+                    }
+                    if (available) buy(reference);
                     else emit("error", "not-available");
                     break;
                 default: emit("error", "invalid-command");
@@ -196,9 +201,9 @@ public final class BazaarBilling implements MoiService {
         });
     }
 
-    private void buy() {
+    private void buy(String reference) {
         long id = begin(Phase.CHECKOUT);
-        String nonce = UUID.randomUUID().toString();
+        String nonce = reference.isEmpty() ? UUID.randomUUID().toString() : reference;
         try {
             checkout = new Checkout();
             payment.purchaseProduct(

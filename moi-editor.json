@@ -44,6 +44,18 @@
         },
         "platforms": "Android ARM64 and x86-64. Configure this provider in the matching app flavor."
       },
+      "purchase-for": {
+        "summary": "Start checkout with a fresh opaque order reference from your backend. Verify the store's developerPayload on the server before granting access.",
+        "returns": "A request for session. The owned event still carries the purchase token.",
+        "example": "(@ 3 order-reference)",
+        "parameters": {
+          "serial": { "type": "integer", "description": "Increase the positive request number for each command." },
+          "payload": { "type": "string", "description": "16–128 ASCII letters, digits, hyphens or underscores. Never send secrets or personal data." }
+        },
+        "platforms": "Android ARM64 and x86-64.",
+        "since": "0.5.0",
+        "errors": "Invalid references and request numbers raise an error."
+      },
       "purchase": {
         "summary": "Request checkout in response to a user action after showing the available price. Advance the request serial.",
         "returns": "A request for session. Completion arrives through native-service events.",

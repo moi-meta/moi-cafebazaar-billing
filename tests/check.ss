@@ -15,7 +15,7 @@
     (expect (length (tree:semantics tree)) => 1)
     (car (tree:nodes tree)))
   (define original (tree:node-id (render owner)))
-  (define (check request action serial)
+  (define (check request action serial . expected)
     (let* ([node (render (provider/session 'store "sku" "key" request owner))]
            [services (tree:node-services node)]
            [settings (json:parse (caddar services))])
@@ -29,10 +29,15 @@
       (expect (json:ref settings "publicKey") => "key")
       (expect (json:ref settings "action") => action)
       (expect (json:ref settings "serial") => serial)
+      (expect (json:ref settings "payload") => (if (null? expected) "" (car expected)))
       (expect (not (json:ref settings "token")))))
   (check #f "" 0)
   (check (provider/refresh 1) "refresh" 1)
   (check (provider/purchase 2) "buy" 2)
+  (check (provider/purchase-for 3 "abc_123-ABCDEFGH") "buy" 3 "abc_123-ABCDEFGH")
+  (check (provider/refresh 4) "refresh" 4)
+  (for-each (lambda (bad) (expect-raises condition? (provider/purchase-for 5 bad)))
+            (list #f "short" "abc_123-ABCDEFG " "abc_123-ABCDEFGی" (make-string 129 #\a)))
   (expect (tree:node-services (render owner)) => '()))
 
 (test "Reject invalid configuration and unsafe request numbers"
