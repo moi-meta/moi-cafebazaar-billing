@@ -4,13 +4,13 @@
 
 Use `(cafebazaar-billing/purchase-for serial payload)` with a fresh, unpredictable order reference issued by your backend after a user selects the displayed offer. Use 16–128 ASCII letters, digits, hyphens or underscores. Keep personal information and secrets out of the reference. The adapter checks the returned payload for new checkouts. The ordinary `purchase` command still creates its own random identifier.
 
-The `owned` event carries the store token on checkout and restore. Verify it on your server and match the returned `developerPayload` to the stored order, account, app and product before granting access. Treat unexplained receipts as pending review. Use a unique receipt ledger to make retries safe. The instructions below describe the previous stable release.
+The `owned` event carries the store token on checkout and restore. Verify it on your server and match the returned `developerPayload` to the stored order, account, app and product before granting access. Treat unexplained receipts as pending review. Use a unique receipt ledger to make retries safe. Existing calls to `purchase` and `refresh` need no changes when upgrading from 0.4.0.
 
 One-time Café Bazaar purchases, localized prices and inventory restoration with Poolakey.
 
-**0.4.0** for moi 2.3.0 · [API reference](#public-api) · [Registry](https://moi-meta.github.io/moi-registry/?package=moi-cafebazaar-billing@0.4.0) · [For moi 2.0–2.2](https://github.com/moi-meta/moi-cafebazaar-billing/tree/v0.3.0) · [For moi 1.1](https://github.com/moi-meta/moi-cafebazaar-billing/tree/v0.2.0)
+**0.5.0** for moi 2.3.0 · [API reference](#public-api) · [Registry](https://moi-meta.github.io/moi-registry/?package=moi-cafebazaar-billing@0.5.0) · [For moi 2.0–2.2](https://github.com/moi-meta/moi-cafebazaar-billing/tree/v0.3.0) · [For moi 1.1](https://github.com/moi-meta/moi-cafebazaar-billing/tree/v0.2.0)
 
-Add a non-consumable Café Bazaar purchase to a [moi](https://github.com/moi-meta/moi) Android app. This independent plugin uses [Poolakey 2.3.0](https://github.com/cafebazaar/Poolakey/releases/tag/2.3.0) for inventory, prices and checkout. Version 0.4.0 supports moi 2.3.0, Android API 26 or higher, arm64-v8a and x86_64.
+Add a non-consumable Café Bazaar purchase to a [moi](https://github.com/moi-meta/moi) Android app. This independent plugin uses [Poolakey 2.3.0](https://github.com/cafebazaar/Poolakey/releases/tag/2.3.0) for inventory, prices and checkout. Version 0.5.0 supports moi 2.3.0, Android API 26 or higher, arm64-v8a and x86_64.
 
 ## Install
 
@@ -19,7 +19,7 @@ Add a non-consumable Café Bazaar purchase to a [moi](https://github.com/moi-met
 3. From the example directory, install the signed registry release.
 
 ```sh
-moi add moi-cafebazaar-billing@0.4.0 --flavor bazaar
+moi add moi-cafebazaar-billing@0.5.0 --flavor bazaar --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
 moi check . --target arm64-v8a --flavor bazaar
 moi build . --target arm64-v8a --flavor bazaar --release --write-lock
 # Review the resolved compile and runtime graphs and hashes.
@@ -68,7 +68,7 @@ Run `scheme --libdirs "src;../moi/scheme" --script tests/check.ss` with Chez on 
 
 ## Public API
 
-See the [registry reference](https://moi-meta.github.io/moi-registry/?package=moi-cafebazaar-billing@0.4.0) for parameters, return values and examples. For local help use `moi api list moi-cafebazaar-billing`.
+See the [registry reference](https://moi-meta.github.io/moi-registry/?package=moi-cafebazaar-billing@0.5.0) for parameters, return values and examples. For local help use `moi api list moi-cafebazaar-billing`.
 
 ### `moi-cafebazaar-billing`
 
@@ -76,6 +76,7 @@ See the [registry reference](https://moi-meta.github.io/moi-registry/?package=mo
 
 | Call | Purpose |
 | --- | --- |
+| `(cafebazaar-billing/purchase-for serial payload)` | Request checkout with the server-issued order reference after showing the offer. Use a new serial and reference for every attempt. |
 | `(cafebazaar-billing/purchase serial)` | Request checkout in response to a user action after showing the available price. Advance the request serial. |
 | `(cafebazaar-billing/refresh serial)` | Query ownership and localized price. Increase the positive serial across all requests to this session. |
 | `(cafebazaar-billing/session key product public-key action owner)` | Attach billing for one non-consumable product to a stable owner. Change the key when switching products or public keys. |
